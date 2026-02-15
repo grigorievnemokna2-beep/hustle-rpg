@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HUSTLE RPG v3 — Play Your Life</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#8b5cf6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="HUSTLE RPG">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-mesh">
+        <div class="bg-mesh__orb"></div>
+        <div class="bg-mesh__orb"></div>
+        <div class="bg-mesh__orb"></div>
+    </div>
+
+    <div class="app">
+
+        <!-- ===== TOP BAR ===== -->
+        <header class="topbar">
+            <div class="topbar__logo">
+                <span class="bolt">&#9889;</span>
+                HUSTLE<span class="hl">RPG</span>
+            </div>
+            <div class="topbar__right">
+                <div class="topbar__streak" id="topStreak">
+                    &#128293; <span id="topStreakVal">0</span>
+                </div>
+                <div class="topbar__lvl" id="topLvl">LVL 1</div>
+            </div>
+        </header>
+
+        <!-- ===== TAB: HERO ===== -->
+        <section class="tab active" id="tab-hero">
+            <!-- Hero Card -->
+            <div class="card hero-card" id="heroCard"></div>
+            <!-- Today's Pledge -->
+            <div class="card pledge-card" id="pledgeCard" style="display:none"></div>
+            <!-- Energy Quick -->
+            <div class="card">
+                <div class="card__hdr"><span class="card__tag">&#9889; ENERGY</span></div>
+                <div class="energy-quick" id="energyQuick"></div>
+            </div>
+            <!-- Hero Actions -->
+            <div class="hero-actions">
+                <button class="hero-action" id="btnAICoach">&#129302; AI &#1050;&#1086;&#1091;&#1095;</button>
+                <button class="hero-action" id="btnJournal">&#128221; &#1046;&#1091;&#1088;&#1085;&#1072;&#1083;</button>
+                <button class="hero-action" id="btnAchievements">&#127942; &#1044;&#1086;&#1089;&#1090;&#1080;&#1078;&#1077;&#1085;&#1080;&#1103;</button>
+                <button class="hero-action" id="btnIncome">&#128176; &#1044;&#1086;&#1093;&#1086;&#1076;</button>
+            </div>
+            <!-- Event Log -->
+            <div class="card" style="margin-top:12px">
+                <div class="card__hdr"><span class="card__tag">&#128240; &#1051;&#1045;&#1053;&#1058;&#1040; &#1057;&#1054;&#1041;&#1067;&#1058;&#1048;&#1049;</span></div>
+                <div class="event-log" id="eventLog"></div>
+            </div>
+        </section>
+
+        <!-- ===== TAB: QUESTS ===== -->
+        <section class="tab" id="tab-quests">
+            <!-- Category Filter -->
+            <div class="cat-filter" id="catFilter"></div>
+            <!-- Daily Quests -->
+            <div id="dailyQuestsSection"></div>
+            <!-- Goals -->
+            <div id="goalsSection"></div>
+            <!-- My Quests -->
+            <div id="myQuestsSection"></div>
+            <!-- Templates -->
+            <div id="templatesSection"></div>
+        </section>
+
+        <!-- ===== TAB: RITUALS ===== -->
+        <section class="tab" id="tab-rituals">
+            <!-- Rituals Completion Bar -->
+            <div class="rituals-completion" id="ritualsCompletion"></div>
+            <!-- Time Groups -->
+            <div id="ritualsGroups"></div>
+            <!-- Anti-Habits -->
+            <div id="antiHabitsSection"></div>
+            <!-- Add Buttons -->
+            <div style="display:flex;gap:8px;margin-top:12px">
+                <button class="btn-accent" style="flex:1" id="btnAddRitual">+ &#1056;&#1080;&#1090;&#1091;&#1072;&#1083;</button>
+                <button class="btn-secondary" style="flex:1" id="btnAddAntiHabit">&#128683; &#1040;&#1085;&#1090;&#1080;</button>
+            </div>
+        </section>
+
+    </div><!-- /.app -->
+
+    <!-- ===== FAB ===== -->
+    <button class="fab" id="fab">+</button>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <nav class="bottomnav">
+        <div class="bottomnav__inner">
+            <button class="bnav active" data-tab="hero">
+                <span class="bnav__icon">&#9889;</span>
+                &#1043;&#1077;&#1088;&#1086;&#1081;
+            </button>
+            <button class="bnav" data-tab="quests">
+                <span class="bnav__icon">&#9876;&#65039;</span>
+                &#1050;&#1074;&#1077;&#1089;&#1090;&#1099;
+            </button>
+            <button class="bnav" data-tab="rituals">
+                <span class="bnav__icon">&#128260;</span>
+                &#1056;&#1080;&#1090;&#1091;&#1072;&#1083;&#1099;
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===== MODALS ===== -->
+
+    <!-- Quest Creator -->
+    <div class="modal-overlay" id="modalQuestCreator">
+        <div class="modal">
+            <div class="modal__hdr">
+                <h3>&#9876;&#65039; &#1053;&#1086;&#1074;&#1099;&#1081; &#1082;&#1074;&#1077;&#1089;&#1090;</h3>
+                <button class="modal__close" onclick="closeModal('modalQuestCreator')">&times;</button>
+            </div>
+            <input type="text" class="m-input" id="qcName" placeholder="&#1053;&#1072;&#1079;&#1074;&#1072;&#1085;&#1080;&#1077; &#1082;&#1074;&#1077;&#1089;&#1090;&#1072;">
+            <textarea class="m-input" id="qcDesc" placeholder="&#1054;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1077; (&#1085;&#1077;&#1086;&#1073;&#1103;&#1079;&#1072;&#1090;&#1077;&#1083;&#1100;&#1085;&#1086;)" rows="2"></textarea>
+            <label class="m-label">&#1057;&#1083;&#1086;&#1078;&#1085;&#1086;&#1089;&#1090;&#1100;</label>
+            <div class="diff-select" id="qcDiff">
+                <button class="diff-btn" data-diff="easy">Easy</button>
+                <button class="diff-btn active" data-diff="medium">Medium</button>
+                <button class="diff-btn" data-diff="hard">Hard</button>
+                <button class="diff-btn" data-diff="boss">BOSS</button>
+            </div>
+            <label class="m-label">&#1050;&#1072;&#1090;&#1077;&#1075;&#1086;&#1088;&#1080;&#1103;</label>
+            <div class="cat-select" id="qcCat"></div>
+            <div class="m-row">
+                <div>
+                    <label class="m-label">XP</label>
+                    <input type="number" class="m-input" id="qcXP" placeholder="&#1040;&#1074;&#1090;&#1086;">
+                </div>
+                <div>
+                    <label class="m-label">&#1048;&#1082;&#1086;&#1085;&#1082;&#1072;</label>
+                    <input type="text" class="m-input" id="qcIcon" placeholder="&#9876;&#65039;">
+                </div>
+            </div>
+            <label class="m-label">&#1064;&#1072;&#1075;&#1080; (&#1085;&#1077;&#1086;&#1073;&#1103;&#1079;&#1072;&#1090;&#1077;&#1083;&#1100;&#1085;&#1086;)</label>
+            <div class="steps-input" id="qcSteps"></div>
+            <button class="add-step-btn" id="qcAddStep">+ &#1044;&#1086;&#1073;&#1072;&#1074;&#1080;&#1090;&#1100; &#1096;&#1072;&#1075;</button>
+            <div class="m-row" style="margin-top:10px">
+                <div>
+                    <label class="m-label">&#1044;&#1077;&#1076;&#1083;&#1072;&#1081;&#1085;</label>
+                    <input type="date" class="m-input" id="qcDeadline">
+                </div>
+                <div>
+                    <label class="m-label">&#1062;&#1077;&#1083;&#1100;</label>
+                    <select class="m-input" id="qcGoal">
+                        <option value="">&#1041;&#1077;&#1079; &#1094;&#1077;&#1083;&#1080;</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn-accent btn-full" id="btnCreateQuest" style="margin-top:8px">&#9876;&#65039; &#1057;&#1086;&#1079;&#1076;&#1072;&#1090;&#1100; &#1082;&#1074;&#1077;&#1089;&#1090;</button>
+        </div>
+    </div>
+
+    <!-- Goal Creator -->
+    <div class="modal-overlay" id="modalGoalCreator">
+        <div class="modal">
+            <div class="modal__hdr">
+                <h3>&#127919; &#1053;&#1086;&#1074;&#1072;&#1103; &#1094;&#1077;&#1083;&#1100;</h3>
+                <button class="modal__close" onclick="closeModal('modalGoalCreator')">&times;</button>
+            </div>
+            <input type="text" class="m-input" id="gcName" placeholder="&#1053;&#1072;&#1079;&#1074;&#1072;&#1085;&#1080;&#1077; &#1094;&#1077;&#1083;&#1080;">
+            <textarea class="m-input" id="gcDesc" placeholder="&#1054;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1077; (&#1085;&#1077;&#1086;&#1073;&#1103;&#1079;&#1072;&#1090;&#1077;&#1083;&#1100;&#1085;&#1086;)" rows="2"></textarea>
+            <div class="m-row">
+                <div>
+                    <label class="m-label">&#1048;&#1082;&#1086;&#1085;&#1082;&#1072;</label>
+                    <input type="text" class="m-input" id="gcIcon" value="&#127919;">
+                </div>
+            </div>
+            <button class="btn-accent btn-full" id="btnCreateGoal">&#127919; &#1057;&#1086;&#1079;&#1076;&#1072;&#1090;&#1100; &#1094;&#1077;&#1083;&#1100;</button>
+        </div>
+    </div>
+
+    <!-- Add Ritual -->
+    <div class="modal-overlay" id="modalAddRitual">
+        <div class="modal">
+            <div class="modal__hdr">
+                <h3>&#9889; &#1053;&#1086;&#1074;&#1099;&#1081; &#1088;&#1080;&#1090;&#1091;&#1072;&#1083;</h3>
+                <button class="modal__close" onclick="closeModal('modalAddRitual')">&times;</button>
+            </div>
+            <input type="text" class="m-input" id="ritualName" placeholder="&#1053;&#1072;&#1079;&#1074;&#1072;&#1085;&#1080;&#1077;">
+            <div class="m-row">
+                <div>
+                    <label class="m-label">&#1048;&#1082;&#1086;&#1085;&#1082;&#1072;</label>
+                    <input type="text" class="m-input" id="ritualIcon" value="&#9889;">
+                </div>
+                <div>
+                    <label class="m-label">&#1042;&#1088;&#1077;&#1084;&#1103; &#1076;&#1085;&#1103;</label>
+                    <select class="m-input" id="ritualTime">
+                        <option value="morning">&#127749; &#1059;&#1090;&#1088;&#1086;</option>
+                        <option value="afternoon">&#9728;&#65039; &#1044;&#1077;&#1085;&#1100;</option>
+                        <option value="evening">&#127769; &#1042;&#1077;&#1095;&#1077;&#1088;</option>
+                    </select>
+                </div>
+            </div>
+            <div class="m-row">
+                <div>
+                    <label class="m-label">&#1058;&#1080;&#1087;</label>
+                    <select class="m-input" id="ritualType">
+                        <option value="boolean">&#1044;&#1072; / &#1053;&#1077;&#1090;</option>
+                        <option value="counter">&#1057;&#1095;&#1105;&#1090;&#1095;&#1080;&#1082;</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="m-label">&#1062;&#1077;&#1083;&#1100;</label>
+                    <input type="number" class="m-input" id="ritualTarget" value="1" min="1">
+                </div>
+            </div>
+            <label class="m-label">&#1063;&#1072;&#1089;&#1090;&#1086;&#1090;&#1072;</label>
+            <select class="m-input" id="ritualFreq">
+                <option value="daily">&#1050;&#1072;&#1078;&#1076;&#1099;&#1081; &#1076;&#1077;&#1085;&#1100;</option>
+                <option value="weekdays">&#1055;&#1085;-&#1055;&#1090;</option>
+                <option value="weekends">&#1057;&#1073;-&#1042;&#1089;</option>
+                <option value="3pw">3 &#1088;&#1072;&#1079;&#1072; &#1074; &#1085;&#1077;&#1076;&#1077;&#1083;&#1102;</option>
+            </select>
+            <button class="btn-accent btn-full" id="btnConfirmRitual" style="margin-top:8px">&#9889; &#1057;&#1086;&#1079;&#1076;&#1072;&#1090;&#1100; &#1088;&#1080;&#1090;&#1091;&#1072;&#1083;</button>
+        </div>
+    </div>
+
+    <!-- Add Anti-Habit -->
+    <div class="modal-overlay" id="modalAddAntiHabit">
+        <div class="modal">
+            <div class="modal__hdr">
+                <h3>&#128683; &#1040;&#1085;&#1090;&#1080;-&#1087;&#1088;&#1080;&#1074;&#1099;&#1095;&#1082;&#1072;</h3>
+                <button class="modal__close" onclick="closeModal('modalAddAntiHabit')">&times;</button>
+            </div>
+            <p style="color:var(--text3);font-size:12px;margin-bottom:8px">&#1054;&#1090;&#1089;&#1083;&#1077;&#1078;&#1080;&#1074;&#1072;&#1081; &#1076;&#1085;&#1080; &#1073;&#1077;&#1079; &#1074;&#1088;&#1077;&#1076;&#1085;&#1086;&#1081; &#1087;&#1088;&#1080;&#1074;&#1099;&#1095;&#1082;&#1080;</p>
+            <input type="text" class="m-input" id="newAntiHabitName" placeholder="&#1053;&#1072;&#1079;&#1074;&#1072;&#1085;&#1080;&#1077; (&#1085;&#1072;&#1087;&#1088;. &#1060;&#1072;&#1089;&#1090;&#1092;&#1091;&#1076;)">
+            <input type="text" class="m-input" id="newAntiHabitIcon" value="&#128683;">
+            <button class="btn-accent btn-full" id="btnConfirmAntiHabit">&#128683; &#1057;&#1086;&#1079;&#1076;&#1072;&#1090;&#1100;</button>
+        </div>
+    </div>
+
+    <!-- Journal Modal -->
+    <div class="modal-overlay" id="modalJournal">
+        <div class="modal">
+            <div class="modal__hdr">
+                <h3>&#128221; &#1046;&#1091;&#1088;&#1085;&#1072;&#1083;</h3>
+                <button class="modal__close" onclick="closeModal('modalJournal')">&times;</button>
+            </div>
+            <div class="journal-prompt" id="journalPrompt"></div>
+            <textarea class="m-input" id="journalText" placeholder="&#1063;&#1090;&#1086; &#1089;&#1077;&#1075;&#1086;&#1076;&#1085;&#1103; &#1087;&#1088;&#1086;&#1080;&#1079;&#1086;&#1096;&#1083;&#1086;?..." rows="4"></textarea>
+            <button class="btn-accent btn-full" id="btnSaveJournal">&#128221; &#1057;&#1086;&#1093;&#1088;&#1072;&#1085;&#1080;&#1090;&#1100;</button>
+            <div id="journalLog" style="margin-top:12px;max-height:300px;overflow-y:auto"></div>
+        </div>
+    </div>
+
+    <!-- Achievements Modal -->
+    <div class="modal-overlay" id="modalAchievements">
+        <div class="modal">
+            <div class="modal__hdr">
+                <h3>&#127942; &#1044;&#1086;&#1089;&#1090;&#1080;&#1078;&#1077;&#1085;&#1080;&#1103;</h3>
+                <button class="modal__close" onclick="closeModal('modalAchievements')">&times;</button>
+            </div>
+            <div class="ach-progress" id="achProgress"></div>
+            <div class="ach-grid" id="achGrid"></div>
+        </div>
+    </div>
+
+    <!-- Add Income Modal -->
+    <div class="modal-overlay" id="modalIncome">
+        <div class="modal">
+            <div class="modal__hdr">
+                <h3>&#128176; &#1047;&#1072;&#1087;&#1080;&#1089;&#1072;&#1090;&#1100; &#1076;&#1086;&#1093;&#1086;&#1076;</h3>
+                <button class="modal__close" onclick="closeModal('modalIncome')">&times;</button>
+            </div>
+            <input type="number" class="m-input" id="incAmount" placeholder="&#1057;&#1091;&#1084;&#1084;&#1072; (BYN)" step="0.01">
+            <input type="text" class="m-input" id="incDesc" placeholder="&#1054;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1077;">
+            <select class="m-input" id="incCat">
+                <option value="landing">&#1057;&#1072;&#1081;&#1090; / &#1051;&#1077;&#1085;&#1076;&#1080;&#1085;&#1075;</option>
+                <option value="ads">&#1053;&#1072;&#1089;&#1090;&#1088;&#1086;&#1081;&#1082;&#1072; &#1088;&#1077;&#1082;&#1083;&#1072;&#1084;&#1099;</option>
+                <option value="ads-monthly">&#1042;&#1077;&#1076;&#1077;&#1085;&#1080;&#1077; &#1088;&#1077;&#1082;&#1083;&#1072;&#1084;&#1099;</option>
+                <option value="bot">Telegram-&#1073;&#1086;&#1090;</option>
+                <option value="automation">&#1040;&#1074;&#1090;&#1086;&#1084;&#1072;&#1090;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103;</option>
+                <option value="consult">&#1050;&#1086;&#1085;&#1089;&#1091;&#1083;&#1100;&#1090;&#1072;&#1094;&#1080;&#1103;</option>
+                <option value="other">&#1044;&#1088;&#1091;&#1075;&#1086;&#1077;</option>
+            </select>
+            <button class="btn-accent btn-full" id="btnAddIncome">&#128176; &#1047;&#1072;&#1087;&#1080;&#1089;&#1072;&#1090;&#1100;</button>
+            <div id="incomeLog" style="margin-top:12px;max-height:250px;overflow-y:auto"></div>
+        </div>
+    </div>
+
+    <!-- Templates Modal -->
+    <div class="modal-overlay" id="modalTemplates">
+        <div class="modal">
+            <div class="modal__hdr">
+                <h3>&#128218; &#1064;&#1072;&#1073;&#1083;&#1086;&#1085;&#1099; &#1082;&#1074;&#1077;&#1089;&#1090;&#1086;&#1074;</h3>
+                <button class="modal__close" onclick="closeModal('modalTemplates')">&times;</button>
+            </div>
+            <div class="cat-filter" id="tplCatFilter" style="margin-bottom:12px"></div>
+            <div class="templates-grid" id="tplGrid"></div>
+        </div>
+    </div>
+
+    <!-- AI Coach Chat -->
+    <div class="modal-overlay" id="modalChat">
+        <div class="modal">
+            <div class="chat-hdr">
+                <h3>&#129302; AI &#1050;&#1086;&#1091;&#1095;</h3>
+                <button class="chat-hdr-btn" id="btnClearChat" title="&#1054;&#1095;&#1080;&#1089;&#1090;&#1080;&#1090;&#1100; &#1095;&#1072;&#1090;">&#128465;</button>
+                <button class="chat-hdr-btn" id="btnAISettings" title="&#1053;&#1072;&#1089;&#1090;&#1088;&#1086;&#1081;&#1082;&#1080;">&#9881;&#65039;</button>
+                <button class="modal__close" onclick="closeModal('modalChat')">&times;</button>
+            </div>
+            <div class="chat-quick">
+                <button class="chat-quick-btn" data-prompt="&#1055;&#1088;&#1077;&#1076;&#1083;&#1086;&#1078;&#1080; &#1084;&#1085;&#1077; 3-5 &#1082;&#1074;&#1077;&#1089;&#1090;&#1086;&#1074; &#1085;&#1072; &#1089;&#1077;&#1075;&#1086;&#1076;&#1085;&#1103;, &#1091;&#1095;&#1080;&#1090;&#1099;&#1074;&#1072;&#1103; &#1084;&#1086;&#1080; &#1094;&#1077;&#1083;&#1080;">&#9876;&#65039; &#1055;&#1088;&#1077;&#1076;&#1083;&#1086;&#1078;&#1080; &#1082;&#1074;&#1077;&#1089;&#1090;&#1099;</button>
+                <button class="chat-quick-btn" data-prompt="&#1056;&#1072;&#1079;&#1073;&#1077;&#1081; &#1084;&#1086;&#1080; &#1094;&#1077;&#1083;&#1080; &#1085;&#1072; &#1082;&#1086;&#1085;&#1082;&#1088;&#1077;&#1090;&#1085;&#1099;&#1077; &#1096;&#1072;&#1075;&#1080;">&#127919; &#1056;&#1072;&#1079;&#1073;&#1077;&#1081; &#1094;&#1077;&#1083;&#1100;</button>
+                <button class="chat-quick-btn" data-prompt="&#1044;&#1072;&#1081; &#1084;&#1085;&#1077; &#1084;&#1086;&#1090;&#1080;&#1074;&#1072;&#1094;&#1080;&#1102;!">&#128293; &#1052;&#1086;&#1090;&#1080;&#1074;&#1072;&#1094;&#1080;&#1103;</button>
+                <button class="chat-quick-btn" data-prompt="&#1055;&#1088;&#1086;&#1072;&#1085;&#1072;&#1083;&#1080;&#1079;&#1080;&#1088;&#1091;&#1081; &#1084;&#1086;&#1081; &#1087;&#1088;&#1086;&#1075;&#1088;&#1077;&#1089;&#1089; &#1080; &#1076;&#1072;&#1081; &#1089;&#1086;&#1074;&#1077;&#1090;">&#128200; &#1040;&#1085;&#1072;&#1083;&#1080;&#1079;</button>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-typing" id="chatTyping">
+                <div class="chat-typing__dots">
+                    <div class="chat-typing__dot"></div>
+                    <div class="chat-typing__dot"></div>
+                    <div class="chat-typing__dot"></div>
+                </div>
+                Claude &#1076;&#1091;&#1084;&#1072;&#1077;&#1090;...
+            </div>
+            <div id="chatSuggestions"></div>
+            <div class="chat-input-row">
+                <input type="text" class="chat-input" id="chatInput" placeholder="&#1057;&#1087;&#1088;&#1086;&#1089;&#1080; &#1095;&#1090;&#1086;-&#1085;&#1080;&#1073;&#1091;&#1076;&#1100;...">
+                <button class="chat-send" id="btnChatSend">&#10148;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Settings -->
+    <div class="modal-overlay" id="modalAISettings">
+        <div class="modal">
+            <div class="modal__hdr">
+                <h3>&#9881;&#65039; &#1053;&#1072;&#1089;&#1090;&#1088;&#1086;&#1081;&#1082;&#1080; AI</h3>
+                <button class="modal__close" onclick="closeModal('modalAISettings')">&times;</button>
+            </div>
+            <label class="m-label">API-&#1082;&#1083;&#1102;&#1095; Anthropic</label>
+            <input type="password" class="m-input" id="aiKeyInput" placeholder="sk-ant-...">
+            <p style="font-size:11px;color:var(--text3);margin-bottom:10px">&#1055;&#1086;&#1083;&#1091;&#1095;&#1080; &#1082;&#1083;&#1102;&#1095; &#1085;&#1072; <a href="https://console.anthropic.com" target="_blank" style="color:var(--purple-l)">console.anthropic.com</a> &#8594; API Keys</p>
+            <label class="m-label">&#1052;&#1086;&#1076;&#1077;&#1083;&#1100;</label>
+            <select class="m-input" id="aiModelSelect">
+                <option value="claude-sonnet-4-5-20250929">Claude Sonnet 4.5 (&#1073;&#1099;&#1089;&#1090;&#1088;&#1099;&#1081;, &#1076;&#1077;&#1096;&#1105;&#1074;&#1099;&#1081;)</option>
+                <option value="claude-opus-4-6">Claude Opus 4.6 (&#1091;&#1084;&#1085;&#1099;&#1081;, &#1076;&#1086;&#1088;&#1086;&#1078;&#1077;)</option>
+                <option value="claude-haiku-4-5-20251001">Claude Haiku 4.5 (&#1089;&#1072;&#1084;&#1099;&#1081; &#1073;&#1099;&#1089;&#1090;&#1088;&#1099;&#1081;)</option>
+            </select>
+            <button class="btn-accent btn-full" id="btnSaveAISettings" style="margin-top:10px">&#128190; &#1057;&#1086;&#1093;&#1088;&#1072;&#1085;&#1080;&#1090;&#1100;</button>
+        </div>
+    </div>
+
+    <!-- Morning Startup -->
+    <div class="modal-overlay" id="modalMorning">
+        <div class="modal">
+            <div class="morning-content">
+                <div style="font-size:48px;margin-bottom:8px">&#127749;</div>
+                <div class="morning-greeting" id="morningGreeting"></div>
+                <div class="morning-stats" id="morningStats"></div>
+                <div class="morning-quote" id="morningQuote"></div>
+                <input type="text" class="morning-pledge" id="morningPledge" placeholder="&#1052;&#1086;&#1103; &#1075;&#1083;&#1072;&#1074;&#1085;&#1072;&#1103; &#1094;&#1077;&#1083;&#1100; &#1085;&#1072; &#1089;&#1077;&#1075;&#1086;&#1076;&#1085;&#1103;...">
+                <button class="btn-accent btn-full" id="btnMorningGo">&#9889; &#1053;&#1072;&#1095;&#1072;&#1090;&#1100; &#1076;&#1077;&#1085;&#1100;!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== OVERLAYS ===== -->
+
+    <!-- Level Up -->
+    <div class="levelup-overlay" id="levelupOverlay">
+        <div class="levelup-content">
+            <div class="levelup-title">LEVEL UP!</div>
+            <div class="levelup-lvl" id="levelupLvl">Level 2</div>
+            <div class="levelup-reward" id="levelupReward"></div>
+            <button class="btn-accent" onclick="closeLevelUp()">&#9889; &#1042;&#1087;&#1077;&#1088;&#1105;&#1076;!</button>
+        </div>
+    </div>
+
+    <!-- Achievement Unlock -->
+    <div class="ach-overlay" id="achOverlay">
+        <div class="ach-popup">
+            <div class="ach-popup__icon" id="achPopupIcon"></div>
+            <div class="ach-popup__title">&#1044;&#1054;&#1057;&#1058;&#1048;&#1046;&#1045;&#1053;&#1048;&#1045;!</div>
+            <div class="ach-popup__name" id="achPopupName"></div>
+            <div class="ach-popup__desc" id="achPopupDesc"></div>
+        </div>
+    </div>
+
+    <!-- Loot Drop -->
+    <div class="loot-overlay" id="lootOverlay">
+        <div class="loot-popup" id="lootPopup">
+            <div class="loot-rarity" id="lootRarity"></div>
+            <div class="loot-icon" id="lootIcon"></div>
+            <div class="loot-name" id="lootName"></div>
+            <div class="loot-desc" id="lootDesc"></div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notif" id="notif">
+        <div class="notif__icon" id="notifIcon"></div>
+        <div class="notif__text" id="notifText"></div>
+    </div>
+
+    <!-- Confetti Canvas -->
+    <canvas class="confetti" id="confetti"></canvas>
+
+    <script src="data.js"></script>
+    <script src="engine.js"></script>
+    <script src="ui.js"></script>
+    <script src="app.js"></script>
+    <script>
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    </script>
+</body>
+</html>
